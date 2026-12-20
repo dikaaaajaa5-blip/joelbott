@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Joel Bot — Shopee Flash Sale</title>
+<style>
+  :root{--bg:#0b0f14;--card:#121821;--card2:#161d28;--border:#232d3b;--text:#e8eef6;--muted:#8b98a8;--blue:#2f7cf6;--blue-soft:rgba(47,124,246,.15);--radius:18px;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:18px 14px 40px;max-width:520px;margin-inline:auto;}
+  .bot-icon{width:74px;height:74px;margin:0 auto 12px;background:linear-gradient(160deg,#4a9bff,#2364d8);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;box-shadow:0 10px 30px rgba(47,124,246,.35);}
+  h1{font-size:24px;margin:0;font-weight:700;text-align:center;}
+  .sub{color:var(--muted);font-size:13px;margin:6px 0 22px;text-align:center;}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px;}
+  .card-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .step-badge{width:24px;height:24px;border-radius:8px;background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .card-header h2{font-size:15px;margin:0;font-weight:600;}
+  input[type=text],input[type=password],textarea,select{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:13px 14px;font-size:14px;outline:none;font-family:inherit;}
+  input:focus,textarea:focus,select:focus{border-color:var(--blue);}
+  textarea{resize:none;min-height:76px;}
+  label.field-label{display:block;color:var(--muted);font-size:12px;margin:12px 0 7px;}
+  .radio-option{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px 14px;margin-top:9px;cursor:pointer;}
+  .radio-option.active{border-color:var(--blue);background:var(--blue-soft);}
+  .radio-option .dot{width:18px;height:18px;border-radius:50%;border:2px solid #4a5565;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .radio-option.active .dot{border-color:var(--blue);}
+  .radio-option.active .dot::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--blue);}
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+  .mode-btn{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:13px 8px;text-align:center;font-size:13px;cursor:pointer;color:var(--text);}
+  .mode-btn.active{border-color:var(--blue);background:var(--blue-soft);color:#8ab4ff;}
+  .schedule-label{color:var(--muted);font-size:12px;margin:4px 0 8px;}
+  .schedule-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+  .schedule-row.time{grid-template-columns:1.2fr 1fr 1fr;}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%238b98a8'><path d='M2 4l4 4 4-4'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+  .btn-primary{width:100%;border:none;border-radius:14px;background:linear-gradient(90deg,#2f7cf6,#2463d4);color:#fff;font-size:15px;font-weight:600;padding:16px;cursor:pointer;margin-top:4px;box-shadow:0 8px 24px rgba(47,124,246,.3);}
+  .btn-primary:active{transform:scale(.99);}
+  .status{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--border);font-size:12px;color:var(--muted);display:none;white-space:pre-wrap;}
+  .status.show{display:block;}
+  .status.ok{color:#5ee6a0;border-color:#1e4d38;}
+  .status.err{color:#ff7b7b;border-color:#5a2323;}
+  .login-screen{display:none;padding-top:40px;}
+  .login-screen.show{display:block;}
+  .login-note{text-align:center;color:var(--muted);font-size:11px;margin-top:16px;line-height:1.5;}
+  .live-log{display:none;margin-top:14px;padding:12px 14px;border-radius:12px;background:#0d1219;border:1px solid var(--border);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:#9fb3c8;max-height:180px;overflow-y:auto;white-space:pre-wrap;}
+  .live-log.show{display:block;}
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+  <div class="bot-icon">🤖</div>
+  <h1>Login Shopee</h1>
+  <p class="sub">Login sekali aja. Sesi disimpan, bot langsung jalan.</p>
+  <div class="card">
+    <label class="field-label">Email / No. HP</label>
+    <input type="text" id="loginUser" placeholder="email atau nomor HP Shopee">
+    <label class="field-label">Password</label>
+    <input type="password" id="loginPass" placeholder="password Shopee">
+    <button class="btn-primary" id="loginBtn" style="margin-top:16px">Login & Simpan Sesi</button>
+    <div class="status" id="loginStatus"></div>
+  </div>
+  <p class="login-note">Sesi disimpan lokal di HP ini.</p>
+</div>
+
+<div id="appScreen" style="display:none">
+  <div class="bot-icon">🤖</div>
+  <h1>Joel Bot</h1>
+  <p class="sub">Shopee Flash Sale Auto Order</p>
+
+  <div class="card">
+    <div class="card-header"><div class="step-badge">1</div><h2>Link Barang Shopee</h2></div>
+    <input type="text" id="productLink" placeholder="Tempel link produk Shopee di sini...">
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="step-badge">2</div><h2>Alamat & Pembayaran</h2></div>
+    <label class="field-label">Alamat pengiriman</label>
+    <textarea id="address" placeholder="Nama, No. HP, alamat lengkap..."></textarea>
+    <label class="field-label">Cara pembayaran (pembayaran dilakukan nanti di Shopee)</label>
+    <div id="paymentGroup">
+      <div class="radio-option active" data-value="ShopeePay"><div class="dot"></div><span>ShopeePay</span></div>
+      <div class="radio-option" data-value="Transfer Bank"><div class="dot"></div><span>Transfer Bank</span></div>
+      <div class="radio-option" data-value="COD / Bayar di Tempat"><div class="dot"></div><span>COD / Bayar di Tempat</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="step-badge">3</div><h2>Mode Flash Sale</h2></div>
+    <div class="mode-grid" id="modeGroup">
+      <div class="mode-btn" data-value="iphone">📱 iPhone</div>
+      <div class="mode-btn active" data-value="other">📦 Barang Lain</div>
+    </div>
+    <div class="schedule-label">Jadwal flash sale</div>
+    <div class="schedule-row"><select id="day"></select><select id="month"></select></div>
+    <div class="schedule-row time"><select id="year"></select><select id="hour"></select><select id="minute"></select></div>
+  </div>
+
+  <button class="btn-primary" id="startBtn">Jalankan Bot</button>
+  <div class="status" id="status"></div>
+  <div id="liveLog" class="live-log"></div>
+</div>
+
+<script>
+const SESSION_KEY="joelbot_session";
+const getSession=()=>{try{return JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch{return null}};
+const saveSession=s=>localStorage.setItem(SESSION_KEY,JSON.stringify(s));
+const showLogin=()=>{document.getElementById("loginScreen").classList.add("show");document.getElementById("appScreen").style.display="none"};
+const showApp=()=>{document.getElementById("loginScreen").classList.remove("show");document.getElementById("appScreen").style.display="block"};
+if(getSession()?.loggedIn) showApp(); else showLogin();
+
+document.getElementById("loginBtn").addEventListener("click", async()=>{
+  const u=document.getElementById("loginUser").value.trim(),p=document.getElementById("loginPass").value,st=document.getElementById("loginStatus");
+  if(!u||!p){st.className="status show err";st.textContent="Email/HP dan password wajib diisi.";return;}
+  st.className="status show";st.textContent="Login ke Shopee...";
+  try{
+    const r=await fetch("/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})});
+    const d=await r.json();
+    if(!r.ok||!d.loggedIn) throw new Error(d.detail||"login gagal");
+    saveSession({loggedIn:true,username:u,loggedAt:Date.now()});
+    st.className="status show ok";st.textContent="Login berhasil.";
+    setTimeout(showApp,500);
+  }catch(e){st.className="status show err";st.textContent="Gagal: "+e.message;}
+});
+
+const daySel=document.getElementById('day'),monthSel=document.getElementById('month'),yearSel=document.getElementById('year'),hourSel=document.getElementById('hour'),minSel=document.getElementById('minute');
+for(let i=1;i<=31;i++)daySel.innerHTML+=`<option value="${i}">${i}</option>`;
+["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"].forEach((m,i)=>monthSel.innerHTML+=`<option value="${i+1}">${m}</option>`);
+const now=new Date();
+for(let y=now.getFullYear();y<=now.getFullYear()+2;y++)yearSel.innerHTML+=`<option value="${y}">${y}</option>`;
+for(let h=0;h<24;h++)hourSel.innerHTML+=`<option value="${String(h).padStart(2,'0')}">${String(h).padStart(2,'0')}</option>`;
+for(let m=0;m<60;m++)minSel.innerHTML+=`<option value="${String(m).padStart(2,'0')}">${String(m).padStart(2,'0')}</option>`;
+daySel.value=now.getDate();monthSel.value=now.getMonth()+1;yearSel.value=now.getFullYear();
+hourSel.value=String(now.getHours()).padStart(2,'0');minSel.value=String((now.getMinutes()+1)%60).padStart(2,'0');
+
+let payment="ShopeePay",mode="other";
+document.querySelectorAll('#paymentGroup .radio-option').forEach(el=>el.onclick=()=>{
+  document.querySelectorAll('#paymentGroup .radio-option').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');payment=el.dataset.value;
+});
+document.querySelectorAll('#modeGroup .mode-btn').forEach(el=>el.onclick=()=>{
+  document.querySelectorAll('#modeGroup .mode-btn').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');mode=el.dataset.value;
+});
+
+const statusEl=document.getElementById('status'),liveLog=document.getElementById('liveLog');
+const setStatus=(m,t="")=>{statusEl.className="status show "+t;statusEl.textContent=m};
+let logs=[];
+function addLog(msg){const ts=new Date().toLocaleTimeString('id-ID');logs.push(`[${ts}] ${msg}`);if(logs.length>200)logs.shift();liveLog.textContent=logs.join("\n");liveLog.scrollTop=liveLog.scrollHeight;}
+
+document.getElementById('startBtn').addEventListener('click', async()=>{
+  const link=document.getElementById('productLink').value.trim(),address=document.getElementById('address').value.trim();
+  if(!link) return setStatus("Link produk wajib diisi.","err");
+  if(!address) return setStatus("Alamat wajib diisi.","err");
+  if(!link.includes("shopee.")) return setStatus("Link harus dari Shopee.","err");
+  const target=new Date(Number(yearSel.value),Number(monthSel.value)-1,Number(daySel.value),Number(hourSel.value),Number(minSel.value),0);
+  if(target.getTime()<Date.now()) return setStatus("Jadwal sudah lewat.","err");
+  setStatus("Bot disiapkan...\n"+JSON.stringify({link,payment,mode,target:target.toString()},null,2));
+  liveLog.classList.add("show");logs=[];addLog("bot diinisialisasi");addLog(`mode: ${mode} | pembayaran: ${payment}`);
+  try{
+    const r=await fetch("/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({link,address,payment,mode,target:target.toISOString()})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.detail||"gagal start");
+    setStatus("Bot berjalan.\n"+JSON.stringify(d,null,2),"ok");
+    addLog("bot started — interval 80ms");
+  }catch(e){setStatus("Gagal: "+e.message,"err");addLog("ERROR: "+e.message);}
+});
+</script>
+</body>
+</html>
